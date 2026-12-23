@@ -171,6 +171,30 @@ def test_nested_overlay_json():
     assert is_empty_dict(delta_json.deleted_dict)
 
 
+def test_overlay_json_copy_after_mutating_new_nested_dict():
+    base_json = ConstJson({"inventory": {"recruit": {}}})
+    delta_json = DeltaJson()
+    overlay_json = OverlayJson(base_json, delta_json)
+
+    overlay_json["inventory"]["recruit"]["t_1"] = {"state": 1, "list": [1, 2]}
+    overlay_json["inventory"]["recruit"]["t_1"]["state"] = 2
+
+    assert overlay_json["inventory"].copy() == {
+        "recruit": {"t_1": {"state": 2, "list": [1, 2]}}
+    }
+    assert overlay_json.copy() == {
+        "inventory": {"recruit": {"t_1": {"state": 2, "list": [1, 2]}}}
+    }
+
+    delta_json_2 = DeltaJson()
+    overlay_json_2 = OverlayJson(overlay_json, delta_json_2)
+    overlay_json_2["inventory"]["recruit"]["t_1"]["state"] = 3
+
+    assert overlay_json_2["inventory"].copy() == {
+        "recruit": {"t_1": {"state": 3, "list": [1, 2]}}
+    }
+
+
 def test_player_data_template():
     os.makedirs(TMP_DIRPATH, exist_ok=True)
     with open(

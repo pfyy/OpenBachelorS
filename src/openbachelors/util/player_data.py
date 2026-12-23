@@ -806,8 +806,11 @@ EmptyConstJson = ConstJson({})
 
 def recursive_delete(base_dict: dict, deleted_dict: dict):
     for key, value in deleted_dict.items():
+        if key not in base_dict:
+            continue
         if isinstance(value, dict):
-            recursive_delete(base_dict[key], value)
+            if isinstance(base_dict[key], dict):
+                recursive_delete(base_dict[key], value)
         else:
             del base_dict[key]
 
